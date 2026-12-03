@@ -1,0 +1,20 @@
+plugins { id 'com.android.application' }
+def signingFile = file(System.getenv('PHOTOBOOTH_SIGNING_PROPERTIES') ?: "${System.getProperty('user.home')}/.photobooth/signing.properties")
+def signingValues = new Properties()
+if (signingFile.exists()) signingFile.withInputStream { signingValues.load(it) }
+android {
+    namespace 'com.example.photobooth'
+    compileSdk 36
+    defaultConfig { applicationId 'com.example.photobooth'; minSdk 29; targetSdk 36; versionCode 1; versionName '1.0' }
+    signingConfigs {
+        release {
+            if (signingFile.exists()) {
+                storeFile file(signingValues['storeFile'])
+                storePassword signingValues['storePassword']
+                keyAlias signingValues['keyAlias']
+                keyPassword signingValues['keyPassword']
+            }
+        }
+    }
+    buildTypes { release { if (signingFile.exists()) signingConfig signingConfigs.release } }
+}
